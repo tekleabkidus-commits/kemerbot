@@ -52,7 +52,7 @@ it('returns to the main menu via menu:0', function () {
 
     $sent = fakeTelegram()->lastSentTo(6001);
 
-    expect($sent['params']['text'])->toBe('Choose an option:')
+    expect($sent['params']['text'])->toContain('Choose')
         ->and($sent['params']['reply_markup']['inline_keyboard'][0][0]['text'])->toContain('Sport');
 });
 

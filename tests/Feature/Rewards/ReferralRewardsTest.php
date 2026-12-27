@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Enums\BotLanguage;
 use App\Models\User;
-use App\Services\Rewards\RewardService;
+use App\Services\Bot\MenuRenderer;
 use App\Services\Rewards\PromoImportService;
+use App\Services\Rewards\RewardService;
 use App\Services\SettingsService;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Http\UploadedFile;
@@ -89,7 +91,7 @@ it('allocates exactly one encrypted promo code per redemption and preserves requ
 });
 
 it('allows the owner to freeze a wallet without changing its balance', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->inChannel()->create();
     $engine = app(RewardService::class);
     $engine->adjust($user, 50, 'Temporary test credit');
     $engine->suspend($user->id, 'Suspected duplicate account');
@@ -109,7 +111,7 @@ it('imports CSV codes, ignores duplicates and rejects invalid values', function 
 });
 
 it('renders a two-row menu with Sport, Casino, Referral and Support', function () {
-    $buttons = app(\App\Services\Bot\MenuRenderer::class)->rootKeyboard(\App\Enums\BotLanguage::En);
+    $buttons = app(MenuRenderer::class)->rootKeyboard(BotLanguage::En);
     expect($buttons['inline_keyboard'])->toHaveCount(2)
         ->and($buttons['inline_keyboard'][0][0]['text'])->toContain('Sport')
         ->and($buttons['inline_keyboard'][0][1]['text'])->toContain('Casino')

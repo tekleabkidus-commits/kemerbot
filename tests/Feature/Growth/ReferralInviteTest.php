@@ -28,7 +28,7 @@ it('shows the personal referral link in English for all language codes', functio
     postWebhook(telegramCallbackUpdate(12001, 'rewards:referrals', ['language_code' => 'am']));
     $sent = fakeTelegram()->lastSentTo(12001);
     expect($sent['params']['text'])->toContain("https://t.me/KemerBetTestBot?start=ref_{$user->id}")
-        ->and($sent['params']['text'])->toContain('Your personal referral link')
+        ->and($sent['params']['text'])->toContain('Your invite link')
         ->and(fakeTelegram()->callsTo('answerCallbackQuery'))->toHaveCount(1);
 });
 

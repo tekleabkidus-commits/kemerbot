@@ -6,6 +6,7 @@ namespace App\Services\Bot;
 
 use App\Models\MediaFile;
 use App\Models\User;
+use App\Services\Rewards\RewardService;
 use App\Services\SettingsService;
 use App\Services\Telegram\TelegramResponse;
 use Illuminate\Support\Facades\Log;
@@ -37,13 +38,18 @@ final class BotMessageService
             $existing = trim((string) ($legacy['en'] ?? ''));
             if ($existing !== '') {
                 $text = $existing;
-                if (app(\App\Services\Rewards\RewardService::class)->enabled()) {
-                    $text .= "\n\n🎁 Your referral link: {referral_link}\nTap Referral to check your earnings and withdraw rewards.";
+                if (app(RewardService::class)->enabled()) {
+                    $text .= "\n\n🎁 Your referral link: {referral_link}\nTap Referral to see what you earned.";
                 }
             }
         }
         if ($key === 'welcome' && ! array_key_exists('media_file_id', $saved)) {
             $mediaId = $this->settings->get('welcome.media_file_id');
+        }
+
+        // Summaries saved before the history became one message lack the token.
+        if ($key === 'history' && ! str_contains($text, '{entries}')) {
+            $text .= "\n\n{entries}";
         }
 
         return [
@@ -71,6 +77,7 @@ final class BotMessageService
     public function render(string $key, User $user, array $tokens = []): string
     {
         $content = $this->content($key);
+
         return $this->tokens->render($content['text'], $this->variables($user, $tokens));
     }
 
@@ -105,6 +112,7 @@ final class BotMessageService
                 report($e);
                 Log::warning('bot.message.media_failed', ['key' => $key, 'media_id' => $media->id]);
             }
+
             return $this->sender->sendToUser($user, $body, replyMarkup: $markup);
         }
 
@@ -119,6 +127,7 @@ final class BotMessageService
             }
             Log::warning('bot.message.media_failed', ['key' => $key, 'media_id' => $media->id]);
         }
+
         return $this->sender->sendToUser($user, $body, replyMarkup: $markup);
     }
 

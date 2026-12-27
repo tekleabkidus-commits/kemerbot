@@ -16,8 +16,8 @@ use App\Services\Bot\BotMessageService;
 use App\Services\Bot\MenuRenderer;
 use App\Services\Bot\UserService;
 use App\Services\Bot\WelcomeService;
-use App\Services\SettingsService;
 use App\Services\Rewards\RewardService;
+use App\Services\SettingsService;
 use App\Services\Telegram\TelegramClient;
 use App\Services\Telegram\TelegramMembershipService;
 use App\Telegram\CallbackAction;
@@ -62,9 +62,11 @@ final class CallbackQueryHandler
         if (is_string($data) && str_starts_with($data, 'rewards:')) {
             if (($callbackQuery['message']['chat']['type'] ?? null) !== 'private') {
                 $this->client->answerCallbackQuery($callbackId);
+
                 return;
             }
             $this->rewardBot->handle($user, $callbackId, $data);
+
             return;
         }
         $action = CallbackData::parse($data);
@@ -207,6 +209,7 @@ final class CallbackQueryHandler
 
         if ($this->rewards->enabled()) {
             $this->rewardBot->handle($user, $callbackId, 'rewards:referral');
+
             return;
         }
 

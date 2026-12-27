@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 use App\Services\Bot\MenuRenderer;
 use App\Services\SettingsService;
-use App\Enums\BotLanguage;
-use App\Models\User;
 use Database\Seeders\SettingsSeeder;
 
 beforeEach(function () {
@@ -40,11 +38,11 @@ it('treats a reply keyboard button as a business action, not a support message',
     postWebhook(telegramMessageUpdate(9201, '🎁 Referral'));
 
     expect(fakeTelegram()->lastSentTo(9201)['params']['text'])
-        ->toContain('Referral Rewards');
+        ->toContain('Invite friends, earn rewards');
 
     postWebhook(telegramMessageUpdate(9201, '💰 Balance'));
     expect(fakeTelegram()->lastSentTo(9201)['params']['text'])
-        ->toContain('Referral Wallet');
+        ->toContain('Your balance');
 });
 
 it('offers the command menu next to the chat field', function () {

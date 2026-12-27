@@ -12,6 +12,7 @@ each batch ends with green tests, a batch report, and a stop for user review.
 | 2 — Bot core | TelegramClient + fake, webhook pipeline, /start + attribution, membership, menus, keywords | ✅ Done (2026-08-17) — 189 tests green |
 | 3 — Admin panel + broadcast engine | Filament resources + 7-step wizard + lifecycle + sender | ✅ Done (2026-08-17) — 257 tests green |
 | 4 — Automations + growth + extras | Automation engine, tracking links, referral-lite, dashboard, polls, docs | ✅ Done (2026-08-17) — 310 tests green |
+| 5 — New panel | Eight-section panel, 20 messages a day, permanent sign-in, reliability fixes | ✅ Done (2026-12-27) |
 
 ## Log
 
@@ -196,3 +197,26 @@ each batch ends with green tests, a batch report, and a stop for user review.
   after claim (scheduler death between claim and dispatch skips one step — OPERATIONS.md).
 - Tests: **310 passed (747 assertions)**.
 - Carried forward: live webhook tunnel test (needs real bot token; instructions in README).
+
+### 2026-12-27 — New panel, 20 messages a day, permanent sign-in
+- **Panel** rebuilt around eight sections with tabs (was about twenty menu entries): one map
+  (`Workspace`), one stylesheet, light and dark, phone bar, search across screens, people and
+  campaigns. Home starts with what needs a person. Campaign wizard has three steps and a live
+  Telegram preview. Bot main buttons moved from Reward setup to Bot → Menu buttons. Old
+  stylesheets, widgets and duplicate views removed. See `docs/PANEL.md`.
+- **Sign-in**: email and password, always remembered. The authenticator step is off unless
+  `ADMIN_MFA=true`; stored secrets are kept.
+- **Daily limit** 20 for everyone (`ContactPolicy::MAX_DAILY_LIMIT`), existing members and the
+  setting raised by migration, `/frequency 1–20`. Held messages go out at 08:00, not midnight.
+- **Bot wording** shortened; withdrawal history is one message instead of up to six.
+- **Fixes**: a missing channel no longer locks everyone out; campaigns send in parallel lanes
+  with exact pacing (23.6 msg/s measured with 4 workers, 120 ms simulated Telegram latency and
+  a 25 msg/s setting; 16.6 before); queue chains no longer multiply during quiet hours or
+  recovery; the catch-all reply leaves the chat open; invite links count when the friend wrote
+  first; rewards have a daily cap (25) and never pay for the time they were off; reward and menu
+  changes are audited with old and new values; Marketers can edit the welcome message.
+- **Tooling**: dependencies updated (no known advisories), Pint clean, GitHub Actions workflow.
+- Slow connections: pressing "Sign in" before the page finishes loading no longer loses the
+  typed email and password.
+- Tests: **465 passed**, including ten that had been failing because they described
+  older behaviour (bilingual replies, welcome in Settings, old copy).

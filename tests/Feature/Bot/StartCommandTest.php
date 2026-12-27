@@ -7,6 +7,7 @@ use App\Models\MediaFile;
 use App\Models\MenuItem;
 use App\Models\MenuItemTranslation;
 use App\Models\User;
+use App\Services\Rewards\RewardService;
 use App\Services\SettingsService;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Support\Facades\Event;
@@ -96,7 +97,7 @@ it('sends welcome media and persists the telegram file_id for reuse', function (
 });
 
 it('keeps paid rewards off and retains the custom menu on upgrade', function () {
-    $service = app(\App\Services\Rewards\RewardService::class);
+    $service = app(RewardService::class);
     expect($service->enabled())->toBeFalse()
         ->and($service->withdrawalsEnabled())->toBeFalse()
         ->and(app(SettingsService::class)->get('rewards.extra_menu_enabled'))->toBeTrue();

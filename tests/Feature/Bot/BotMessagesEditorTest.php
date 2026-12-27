@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-use App\Filament\Pages\BotMessages;
+use App\Enums\MediaKind;
 use App\Models\Admin;
 use App\Models\MediaFile;
 use App\Models\User;
 use App\Services\Bot\BotMessageCatalog;
 use App\Services\Bot\BotMessageService;
+use App\Services\Bot\WelcomeService;
 use App\Services\SettingsService;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Support\Facades\Storage;
@@ -30,7 +31,7 @@ it('preserves existing welcome copy and keeps the proposed second message disabl
         ->and($content['text'])->toContain('{referral_link}')
         ->and($service->enabled('referral_promo'))->toBeFalse();
 
-    $result = app(\App\Services\Bot\WelcomeService::class)->sendWelcome($user);
+    $result = app(WelcomeService::class)->sendWelcome($user);
 
     expect($result->successful())->toBeTrue()
         ->and(fakeTelegram()->sentTo($user->tg_chat_id))->toHaveCount(1)
@@ -42,9 +43,9 @@ it('sends independently edited welcome and a second referral promotion when enab
     $user = User::factory()->inChannel()->create(['first_name' => 'Kidus']);
     $editor = app(BotMessageService::class);
     $editor->set('welcome', ['text' => "እንኳን ደህና መጡ, {first_name}!\nWelcome to KemerBet.", 'media_file_id' => null]);
-    $editor->set('referral_promo', ['text' => "ጓደኞችዎን ይጋብዙ: {referral_link}", 'enabled' => true]);
+    $editor->set('referral_promo', ['text' => 'ጓደኞችዎን ይጋብዙ: {referral_link}', 'enabled' => true]);
 
-    app(\App\Services\Bot\WelcomeService::class)->sendWelcome($user);
+    app(WelcomeService::class)->sendWelcome($user);
     $sent = fakeTelegram()->sentTo($user->tg_chat_id);
 
     expect($sent)->toHaveCount(2)
@@ -58,13 +59,13 @@ it('sends independent image attachments with each configured message', function 
     $user = User::factory()->create();
     $file = MediaFile::factory()->create([
         'path' => 'media/bot-messages/test-photo.jpg',
-        'kind' => \App\Enums\MediaKind::Photo,
+        'kind' => MediaKind::Photo,
         'mime' => 'image/jpeg',
     ]);
     Storage::disk(config('filesystems.default'))->put($file->path, 'test-image-bytes');
 
     app(BotMessageService::class)->set('wallet_balance', [
-        'text' => "Balance: {balance}",
+        'text' => 'Balance: {balance}',
         'media_file_id' => $file->id,
     ]);
 
@@ -80,7 +81,7 @@ it('splits long image captions so full text is never silently truncated', functi
     $user = User::factory()->create();
     $file = MediaFile::factory()->create([
         'path' => 'media/bot-messages/long-photo.jpg',
-        'kind' => \App\Enums\MediaKind::Photo,
+        'kind' => MediaKind::Photo,
         'mime' => 'image/jpeg',
     ]);
     Storage::disk(config('filesystems.default'))->put($file->path, 'test-image-bytes');
