@@ -27,11 +27,11 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()->profile()
+            ->login(\App\Filament\Pages\Auth\Login::class)->profile()
             ->multiFactorAuthentication([AppAuthentication::make()], isRequired: fn () => ! app()->environment(['local', 'testing']))
             ->brandName('KemerBet Studio')->brandLogo(fn () => view('filament.brand'))->brandLogoHeight('40px')
             ->homeUrl(fn () => Home::getUrl())->sidebarWidth('240px')->sidebarCollapsibleOnDesktop()
-            ->renderHook('panels::head.end', fn () => new HtmlString('<link rel="stylesheet" href="'.asset('css/kemer-workspace.css').'"><link rel="stylesheet" href="'.asset('css/kemer-chat.css').'"><link rel="stylesheet" href="'.asset('css/kemer-2026.css').'?v=20261027"><link rel="stylesheet" href="'.asset('css/studio-reference.css').'?v=20261027b">'))
+            ->renderHook('panels::head.end', fn () => new HtmlString('<link rel="stylesheet" href="'.asset('css/kemer-workspace.css').'"><link rel="stylesheet" href="'.asset('css/kemer-chat.css').'"><link rel="stylesheet" href="'.asset('css/kemer-2026.css').'?v=20261027"><link rel="stylesheet" href="'.asset('css/studio-reference.css').'?v=20261027b"><link rel="stylesheet" href="'.asset('css/kemerbet-rewards.css').'">'))
             ->renderHook('panels::topbar.start', fn () => new HtmlString(view('filament.partials.studio-utilitybar')->render()))
             ->renderHook('panels::body.end', fn () => new HtmlString(view('filament.mobile-nav')->render()))
             ->colors([
@@ -43,6 +43,7 @@ class AdminPanelProvider extends PanelProvider
                 'Campaigns',
                 'Audience',
                 'Bot Content',
+                'Rewards',
                 'Settings',
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

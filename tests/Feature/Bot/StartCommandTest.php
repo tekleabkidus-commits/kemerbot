@@ -64,17 +64,16 @@ it('refreshes profile fields when telegram reports changes', function () {
 });
 
 it('attaches the main menu keyboard to the welcome when menus exist', function () {
-    $item = MenuItem::factory()->url('https://kemerbet.co')->create();
+    $item = MenuItem::factory()->url('https://example.test')->create();
     MenuItemTranslation::factory()->for($item)->create(['label' => 'Visit site']);
 
     postWebhook(telegramMessageUpdate(2001, '/start'));
 
     $keyboard = fakeTelegram()->lastSentTo(2001)['params']['reply_markup'];
 
-    expect($keyboard['inline_keyboard'][0][0])->toMatchArray([
-        'text' => 'Visit site',
-        'url' => 'https://kemerbet.co',
-    ]);
+    expect($keyboard['is_persistent'])->toBeTrue()
+        ->and($keyboard['keyboard'][0][0]['text'])->toContain('Sport')
+        ->and($keyboard['keyboard'][0][1]['text'])->toContain('Casino');
 });
 
 it('sends welcome media and persists the telegram file_id for reuse', function () {
@@ -94,4 +93,15 @@ it('sends welcome media and persists the telegram file_id for reuse', function (
     postWebhook(telegramMessageUpdate(2002, '/start'));
 
     expect(fakeTelegram()->lastSentTo(2002)['params']['photo'])->toBe($media->tg_file_id);
+});
+
+it('keeps paid rewards off and retains the custom menu on upgrade', function () {
+    $service = app(\App\Services\Rewards\RewardService::class);
+    expect($service->enabled())->toBeFalse()
+        ->and($service->withdrawalsEnabled())->toBeFalse()
+        ->and(app(SettingsService::class)->get('rewards.extra_menu_enabled'))->toBeTrue();
+    postWebhook(telegramMessageUpdate(2005, '/start'));
+    $params = fakeTelegram()->lastSentTo(2005)['params'];
+    expect($params['text'])->not->toContain('withdraw rewards')
+        ->and(json_encode($params['reply_markup']))->not->toContain('Balance');
 });

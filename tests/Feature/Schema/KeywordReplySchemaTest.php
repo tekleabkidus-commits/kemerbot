@@ -21,7 +21,7 @@ it('stores optional buttons with per-language labels', function () {
     $reply = KeywordReply::factory()->create([
         'buttons' => [[
             'kind' => 'url',
-            'url' => 'https://kemerbet.co',
+            'url' => 'https://example.test',
             'label' => ['en' => 'Open KemerBet', 'am' => 'KemerBet ይክፈቱ'],
         ]],
     ]);

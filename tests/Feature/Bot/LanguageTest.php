@@ -29,8 +29,8 @@ it('always renders the english menu label for all users', function () {
 
     postWebhook(telegramMessageUpdate(4001, '/start', ['language_code' => 'am']));
 
-    expect(fakeTelegram()->lastSentTo(4001)['params']['reply_markup']['inline_keyboard'][0][0]['text'])
-        ->toBe('Promotions');
+    expect(fakeTelegram()->lastSentTo(4001)['params']['reply_markup']['keyboard'][0][0]['text'])
+        ->toContain('Sport');
 });
 
 it('does not permit users to switch the bot to amharic', function () {

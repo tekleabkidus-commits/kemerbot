@@ -12,10 +12,12 @@ use App\Models\MenuItem;
 use App\Models\User;
 use App\Services\Bot\BotLocaleResolver;
 use App\Services\Bot\BotMessageSender;
+use App\Services\Bot\BotMessageService;
 use App\Services\Bot\MenuRenderer;
 use App\Services\Bot\UserService;
 use App\Services\Bot\WelcomeService;
 use App\Services\SettingsService;
+use App\Services\Rewards\RewardService;
 use App\Services\Telegram\TelegramClient;
 use App\Services\Telegram\TelegramMembershipService;
 use App\Telegram\CallbackAction;
@@ -38,7 +40,10 @@ final class CallbackQueryHandler
         private readonly MenuRenderer $menus,
         private readonly BotLocaleResolver $locale,
         private readonly BotMessageSender $sender,
+        private readonly BotMessageService $botMessages,
         private readonly SettingsService $settings,
+        private readonly RewardsBotHandler $rewardBot,
+        private readonly RewardService $rewards,
     ) {}
 
     public function handle(array $callbackQuery): void
@@ -53,7 +58,16 @@ final class CallbackQueryHandler
         [$user] = $this->users->upsertFromTelegram($from);
         $this->users->recordActivity($user);
 
-        $action = CallbackData::parse($callbackQuery['data'] ?? null);
+        $data = $callbackQuery['data'] ?? null;
+        if (is_string($data) && str_starts_with($data, 'rewards:')) {
+            if (($callbackQuery['message']['chat']['type'] ?? null) !== 'private') {
+                $this->client->answerCallbackQuery($callbackId);
+                return;
+            }
+            $this->rewardBot->handle($user, $callbackId, $data);
+            return;
+        }
+        $action = CallbackData::parse($data);
 
         if ($action === null) {
             // Unknown/hostile payload: release the spinner, log, do nothing else.
@@ -96,11 +110,7 @@ final class CallbackQueryHandler
 
         if ($menuItemId === MenuRenderer::ROOT) {
             $this->client->answerCallbackQuery($callbackId);
-            $this->sender->sendToUser(
-                $user,
-                $this->locale->uiText('menu_prompt', $lang),
-                replyMarkup: $this->menus->rootKeyboard($lang),
-            );
+            $this->botMessages->send($user, 'main_menu', markup: $this->menus->rootKeyboard($lang));
 
             return;
         }
@@ -148,8 +158,9 @@ final class CallbackQueryHandler
     {
         $lang = $this->locale->resolve($user);
 
-        if ($this->membership->isMember($user, forceRefresh: true)) {
+        if ($this->membership->isMember($user, forceRefresh: true, allowStaleOnError: false)) {
             $this->client->answerCallbackQuery($callbackId, $this->locale->uiText('joined_ok', $lang));
+            $this->rewards->qualify($user);
             $this->welcome->sendWelcome($user);
 
             return;
@@ -191,6 +202,11 @@ final class CallbackQueryHandler
         if (! (bool) ($features['referrals'] ?? true)) {
             $this->client->answerCallbackQuery($callbackId, $this->locale->uiText('option_unavailable', $lang));
 
+            return;
+        }
+
+        if ($this->rewards->enabled()) {
+            $this->rewardBot->handle($user, $callbackId, 'rewards:referral');
             return;
         }
 
