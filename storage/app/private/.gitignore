@@ -1,2 +1,8 @@
+# Uploads never go into git. The launch pictures do: a deploy replaces the
+# server's disk, and these two must still be there afterwards.
 *
 !.gitignore
+!media/
+!media/bot-messages/
+!media/bot-messages/kemerbet-welcome.jpg
+!media/bot-messages/kemerbet-invite.jpg

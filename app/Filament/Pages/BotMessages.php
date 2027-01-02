@@ -111,7 +111,7 @@ class BotMessages extends Page
 
         // Preserve required links and codes when administrators revise wording.
         $requiredTokens = match ($this->selectedKey) {
-            'referral_link', 'referral_promo' => ['referral_link'],
+            'referral_link', 'referral_invite', 'referral_promo' => ['referral_link'],
             'withdrawal_issued', 'history_entry' => ['code'],
             default => [],
         };

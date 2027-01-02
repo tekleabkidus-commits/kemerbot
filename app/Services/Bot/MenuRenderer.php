@@ -32,7 +32,7 @@ final class MenuRenderer
                 $first[] = ['text' => (string) $settings->get("rewards.menu_{$name}_label", $label), 'callback_data' => 'rewards:'.$name];
             }
         }
-        if ((bool) $settings->get('rewards.menu_referral_enabled', true) && (bool) $settings->get('rewards.enabled', false) && (bool) ($settings->get('features', [])['referrals'] ?? true)) {
+        if ((bool) $settings->get('rewards.menu_referral_enabled', true) && app(RewardService::class)->invitesOn()) {
             $second[] = ['text' => (string) $settings->get('rewards.menu_referral_label', '🎁 Referral'), 'callback_data' => 'rewards:referral'];
         }
         if ((bool) $settings->get('rewards.menu_support_enabled', true)) {
@@ -71,9 +71,7 @@ final class MenuRenderer
         }
 
         $second = [];
-        $features = (array) $settings->get('features', []);
-        if ((bool) $settings->get('rewards.menu_referral_enabled', true) &&
-            (bool) $settings->get('rewards.enabled', false) && (bool) ($features['referrals'] ?? true)) {
+        if ((bool) $settings->get('rewards.menu_referral_enabled', true) && app(RewardService::class)->invitesOn()) {
             $second[] = ['text' => (string) $settings->get('rewards.menu_referral_label', '🎁 Referral')];
         }
         if ((bool) $settings->get('rewards.menu_support_enabled', true)) {

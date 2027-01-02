@@ -23,7 +23,7 @@ class MenuSeeder extends Seeder
         $about->translations()->create([
             'lang' => 'en',
             'label' => 'ℹ️ About KemerBet',
-            'reply_text' => "KemerBet — Ethiopia's home of sport. ⚽\nOdds, promos and more at kemerbet.co",
+            'reply_text' => "KemerBet — Ethiopia's home of sport. ⚽\nOdds, promos and more at kemer.co",
         ]);
 
         $games = MenuItem::query()->create(['action_type' => 'submenu', 'position' => 1]);
@@ -32,7 +32,7 @@ class MenuSeeder extends Seeder
         $sportsbook = MenuItem::query()->create([
             'parent_id' => $games->id,
             'action_type' => 'url',
-            'url' => 'https://kemerbet.co/en/sport',
+            'url' => 'https://kemer.co/en/sport',
             'position' => 0,
         ]);
         $sportsbook->translations()->create(['lang' => 'en', 'label' => '⚽ Sportsbook']);
@@ -40,14 +40,14 @@ class MenuSeeder extends Seeder
         $casino = MenuItem::query()->create([
             'parent_id' => $games->id,
             'action_type' => 'url',
-            'url' => 'https://kemerbet.co/en/fastgames-lobby/All/',
+            'url' => 'https://kemer.co/en/lobby/fastgames',
             'position' => 1,
         ]);
         $casino->translations()->create(['lang' => 'en', 'label' => '🎰 Casino']);
 
         $site = MenuItem::query()->create([
             'action_type' => 'url',
-            'url' => 'https://kemerbet.co',
+            'url' => 'https://kemer.co',
             'position' => 2,
         ]);
         $site->translations()->create(['lang' => 'en', 'label' => '🌍 Visit KemerBet']);

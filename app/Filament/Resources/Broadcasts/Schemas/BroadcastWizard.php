@@ -117,7 +117,7 @@ class BroadcastWizard
                     TextInput::make('tf_odds_draw')->label('Odds: draw')->live(onBlur: true),
                     TextInput::make('tf_odds_away')->label('Odds: away')->live(onBlur: true),
                 ]),
-                TextInput::make('tf_cta')->label('Last line')->default('Bet now: https://kemerbet.co/en/sport')->live(onBlur: true)->columnSpanFull(),
+                TextInput::make('tf_cta')->label('Last line')->default(fn (): string => 'Bet now: '.(app(SettingsService::class)->get('rewards.sport_url') ?: 'https://kemer.co/en/sport'))->live(onBlur: true)->columnSpanFull(),
             ]),
             TextInput::make('poll_question_en')->label('Question')->maxLength(300)->visible($isPoll)->required($isPoll)->live(onBlur: true),
             Repeater::make('poll_options')

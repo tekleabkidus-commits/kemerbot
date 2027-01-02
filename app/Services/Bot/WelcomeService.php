@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Bot;
 
 use App\Models\User;
+use App\Services\Rewards\RewardService;
 use App\Services\SettingsService;
 use App\Services\Telegram\TelegramResponse;
 use Illuminate\Support\Facades\Log;
@@ -18,6 +19,7 @@ final class WelcomeService
         private readonly BotLocaleResolver $locale,
         private readonly MenuRenderer $menus,
         private readonly BotMessageService $messages,
+        private readonly RewardService $rewards,
     ) {}
 
     public function sendWelcome(User $user): TelegramResponse
@@ -29,9 +31,7 @@ final class WelcomeService
         // A best-effort optional second message must never cause the already
         // delivered welcome to be sent again by a retry of the inbox update.
         try {
-            if ($this->messages->enabled('referral_promo')
-                && (bool) ($this->settings->get('features', [])['referrals'] ?? true)
-                && (bool) $this->settings->get('rewards.enabled', false)) {
+            if ($this->messages->enabled('referral_promo') && $this->rewards->invitesOn()) {
                 $promo = $this->messages->send($user, 'referral_promo', deferRetry: true);
                 if (! $promo->successful()) {
                     Log::warning('telegram.onboarding.optional_reply_failed', [

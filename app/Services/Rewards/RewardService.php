@@ -25,12 +25,17 @@ final class RewardService
 
     public function __construct(private readonly SettingsService $settings) {}
 
-    public function enabled(): bool
+    /** People can share an invite link, whether or not friends are paid for. */
+    public function invitesOn(): bool
     {
         $features = (array) $this->settings->get('features', []);
 
-        return (bool) ($features['referrals'] ?? true)
-            && (bool) $this->settings->get('rewards.enabled', false);
+        return (bool) ($features['referrals'] ?? true);
+    }
+
+    public function enabled(): bool
+    {
+        return $this->invitesOn() && (bool) $this->settings->get('rewards.enabled', false);
     }
 
     public function withdrawalsEnabled(): bool
@@ -48,10 +53,17 @@ final class RewardService
         return $items;
     }
 
-    /** Call only after a successful Telegram channel membership check. */
+    /** With the channel gate off, nobody is ever checked, so nobody can be asked for a check. */
+    private function passedGate(User $user): bool
+    {
+        return ! (bool) $this->settings->get('rewards.require_channel', true)
+            || ($user->in_channel && $user->channel_checked_at !== null);
+    }
+
+    /** Call only after the membership gate let the user through. */
     public function qualify(User $user): bool
     {
-        if (! $this->enabled() || ! $user->in_channel || $user->channel_checked_at === null
+        if (! $this->enabled() || ! $this->passedGate($user)
             || ! $user->referred_by_user_id || $user->referred_by_user_id === $user->id) {
             return false;
         }
@@ -63,7 +75,7 @@ final class RewardService
 
         return DB::transaction(function () use ($user): bool {
             $joined = User::query()->lockForUpdate()->find($user->id);
-            if (! $joined || ! $joined->in_channel || ! $joined->channel_checked_at
+            if (! $joined || ! $this->passedGate($joined)
                 || ! $joined->referred_by_user_id || $joined->referred_by_user_id === $joined->id
                 || DB::table('referral_rewards')->where('referred_user_id', $joined->id)->exists()) {
                 return false;
@@ -180,8 +192,7 @@ final class RewardService
         if (! preg_match('/^[A-Za-z0-9:_-]{5,120}$/', $requestKey)) {
             return ['status' => 'invalid'];
         }
-        if ((bool) $this->settings->get('rewards.require_channel', true)
-            && (! $user->in_channel || $user->channel_checked_at === null)) {
+        if (! $this->passedGate($user)) {
             return ['status' => 'not_eligible'];
         }
 

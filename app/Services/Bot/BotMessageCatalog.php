@@ -44,6 +44,11 @@ final class BotMessageCatalog
                 'text' => "🔗 Your invite link\n{referral_link}\n\nShare it with friends. You earn {reward_amount} ETB when a new friend joins our channel.\n\nInvited: {referrals} · Counted: {qualified}",
                 'tokens' => ['referral_link', 'referrals', 'qualified', 'reward_amount'],
             ],
+            'referral_invite' => [
+                'group' => 'Invite friends', 'title' => 'Invite link without rewards', 'description' => 'When someone taps Referral while you do not pay for friends.',
+                'text' => "🔗 Your invite link\n{referral_link}\n\nShare it with friends who would enjoy KemerBet.",
+                'tokens' => ['referral_link', 'first_name'],
+            ],
             'wallet_balance' => [
                 'group' => 'Invite friends', 'title' => 'Balance', 'description' => 'When someone taps Balance.',
                 'text' => "💰 Your balance: {balance} ETB\n\nEarned: {earned} ETB\nWithdrawn: {redeemed} ETB{status_note}",

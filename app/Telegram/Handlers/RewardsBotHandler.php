@@ -99,7 +99,7 @@ final class RewardsBotHandler
     private function overview(User $user): void
     {
         if (! $this->rewards->enabled()) {
-            $this->messages->send($user, 'referral_disabled');
+            $this->messages->send($user, $this->rewards->invitesOn() ? 'referral_invite' : 'referral_disabled');
 
             return;
         }
@@ -128,7 +128,7 @@ final class RewardsBotHandler
     private function referrals(User $user): void
     {
         if (! $this->rewards->enabled()) {
-            $this->messages->send($user, 'referral_link_disabled');
+            $this->messages->send($user, $this->rewards->invitesOn() ? 'referral_invite' : 'referral_link_disabled');
 
             return;
         }

@@ -34,3 +34,9 @@ Eight sections. Screens that belong together are tabs inside one section.
 
 Say what a thing does in the words a marketer uses. One idea per sentence. No codes,
 queue names or internal terms outside Settings → Delivery and Settings → Advanced.
+
+## Invites with and without rewards
+
+- **Settings → Invite friends** shows the Referral button. With **Reward settings → Pay people for inviting friends** off, a tap sends the message "Invite link without rewards"; Balance, Withdraw and History stay hidden and nothing is paid. Switching pay on shows them.
+- With **Ask people to join your channel first** off, an invited friend counts as soon as they press Start. The daily limit per person still applies.
+- The two launch pictures (`storage/app/private/media/bot-messages/kemerbet-*.jpg`) are part of the code, so a deploy does not erase them. Pictures uploaded in the panel are still lost at a deploy until the app has a storage bucket.
